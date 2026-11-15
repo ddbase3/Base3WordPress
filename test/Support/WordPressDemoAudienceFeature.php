@@ -1,9 +1,9 @@
 <?php declare(strict_types=1);
 
-namespace Base3WordPress\Test\Support;
+namespace Base3\Base3WordPress\Test\Support;
 
-use Base3\Authorization\Api\IFeature;
-use Base3\Usermanager\Permission;
+use Base3\CoreFoundation\Authorization\Api\IFeature;
+use Base3\CoreFoundation\Usermanager\Permission;
 
 /** Isolated audience feature used to verify WordPress host authorization. */
 final class WordPressDemoAudienceFeature implements IFeature {

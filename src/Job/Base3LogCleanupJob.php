@@ -1,11 +1,11 @@
 <?php declare(strict_types=1);
 
-namespace Base3WordPress\Job;
+namespace Base3\Base3WordPress\Job;
 
-use Base3\Configuration\Api\IConfiguration;
-use Base3\Database\Api\IDatabase;
-use Base3\Worker\Api\IPolicyControlledJob;
-use Base3\Worker\Policy\PolicyControlledJobTrait;
+use Base3\CoreFoundation\Configuration\Api\IConfiguration;
+use Base3\CoreFoundation\Database\Api\IDatabase;
+use Base3\CoreFoundation\Worker\Api\IPolicyControlledJob;
+use Base3\CoreFoundation\Worker\Policy\PolicyControlledJobTrait;
 
 /** Removes expired BASE3 database log rows in bounded daily batches. */
 final class Base3LogCleanupJob implements IPolicyControlledJob {

@@ -1,9 +1,9 @@
 <?php declare(strict_types=1);
 
-namespace Base3WordPress\Group;
+namespace Base3\Base3WordPress\Group;
 
-use Base3\Usermanager\Api\IGroup;
-use Base3\Usermanager\Group;
+use Base3\CoreFoundation\Usermanager\Api\IGroup;
+use Base3\CoreFoundation\Usermanager\Group;
 
 /** WordPress administration baseline plus optional, non-native BASE3 membership additions. */
 final class Base3WordPressAdministrationGroup implements IGroup {

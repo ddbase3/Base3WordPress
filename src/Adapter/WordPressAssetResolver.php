@@ -1,9 +1,9 @@
 <?php declare(strict_types=1);
 
-namespace Base3WordPress\Adapter;
+namespace Base3\Base3WordPress\Adapter;
 
-use Base3\Api\IAssetResolver;
-use Base3\Api\IModuleRegistry;
+use Base3\CoreFoundation\Api\IAssetResolver;
+use Base3\CoreFoundation\Api\IModuleRegistry;
 
 /** Resolves logical BASE3 assets from their actual owning WordPress plugin. */
 final class WordPressAssetResolver implements IAssetResolver {

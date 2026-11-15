@@ -1,8 +1,8 @@
 <?php declare(strict_types=1);
 
-namespace Base3WordPress\Adapter;
+namespace Base3\Base3WordPress\Adapter;
 
-use ResourceFoundation\Api\IFileStorage;
+use Base3\ResourceFoundation\Api\IFileStorage;
 use RuntimeException;
 
 /** Sandboxed private filesystem implementation of the shared ResourceFoundation contract. */

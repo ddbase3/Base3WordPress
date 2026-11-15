@@ -5,7 +5,7 @@
 and a nonzero authenticated user identifier. It receives the trusted `chatbot/default` owner from the project composition,
 never from client-supplied identities.
 
-`ClientStack\FileManager\FileUploadService` associates upload session metadata and temporary
+`Base3\ClientStack\FileManager\FileUploadService` associates upload session metadata and temporary
 chunks with that identifier under `DIR_LOCAL/filemanager-upload/`.
 `WordPressManagedFileStorageService` persists resources under
 `DIR_LOCAL/storage/` using a hash of the configured owner. The existing

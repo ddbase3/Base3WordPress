@@ -1,12 +1,12 @@
 # BASE3 database logging for the WordPress integration
 
-The project module `Base3WordPressLab` binds `Base3\Logger\ScopedDatabaseLogger\ScopedDatabaseLogger` as `ILogger` with the existing `IDatabase` service. The existing BASE3 implementation creates the shared `base3_log` table on first access. The log display reads the same table through `ILogger::getScopes()` and `ILogger::getLogs()`.
+The project module `Base3WordPressLab` binds `Base3\Core\Logger\ScopedDatabaseLogger\ScopedDatabaseLogger` as `ILogger` with the existing `IDatabase` service. The existing BASE3 implementation creates the shared `base3_log` table on first access. The log display reads the same table through `ILogger::getScopes()` and `ILogger::getLogs()`.
 
 WordPress/PHP error logging remains independent. Old entries in the PHP error log are not migrated into `base3_log`.
 
 ## Log cleanup job
 
-`Base3WordPress\Job\Base3LogCleanupJob` is discovered as `base3logcleanupjob` and uses `dailywindowjobpolicy` (02:00-04:00 in the PHP process timezone). **It is disabled by default.** Enable it via the existing BASE3 Jobs administration display only after verifying the retention requirements.
+`Base3\Base3WordPress\Job\Base3LogCleanupJob` is discovered as `base3logcleanupjob` and uses `dailywindowjobpolicy` (02:00-04:00 in the PHP process timezone). **It is disabled by default.** Enable it via the existing BASE3 Jobs administration display only after verifying the retention requirements.
 
 Configuration group `job`:
 

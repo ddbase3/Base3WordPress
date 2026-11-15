@@ -1,16 +1,16 @@
 <?php declare(strict_types=1);
 
-namespace Base3WordPress\Adapter;
+namespace Base3\Base3WordPress\Adapter;
 
-use Base3\Api\IOutput;
-use Base3\Api\IRequest;
-use Base3\Authorization\Api\IAuthorizationService;
-use Base3\Authorization\Dto\AuthorizationRequest;
-use Base3\Translation\Api\ITranslation;
-use Base3\Usermanager\Api\IUsermanager;
-use Base3\Usermanager\Permission;
-use ClientStack\FileManager\FileManagerHttpService;
-use ResourceFoundation\Api\IManagedFileStorageService;
+use Base3\CoreFoundation\Api\IOutput;
+use Base3\CoreFoundation\Api\IRequest;
+use Base3\CoreFoundation\Authorization\Api\IAuthorizationService;
+use Base3\CoreFoundation\Authorization\Dto\AuthorizationRequest;
+use Base3\CoreFoundation\Translation\Api\ITranslation;
+use Base3\CoreFoundation\Usermanager\Api\IUsermanager;
+use Base3\CoreFoundation\Usermanager\Permission;
+use Base3\ClientStack\FileManager\FileManagerHttpService;
+use Base3\ResourceFoundation\Api\IManagedFileStorageService;
 
 /** Authorizes WordPress FileManager requests before delegating to ClientStack. */
 final class Base3WordPressFileManagerOutput implements IOutput {

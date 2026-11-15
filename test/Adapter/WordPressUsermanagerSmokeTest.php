@@ -5,7 +5,7 @@ if (PHP_SAPI !== 'cli') return;
 
 spl_autoload_register(static function(string $class): void {
 	$modules = dirname(__DIR__, 3);
-	foreach (['Base3\\' => $modules . '/Base3Framework/src/', 'Base3WordPress\\' => $modules . '/Base3WordPress/src/'] as $prefix => $root) {
+	foreach (['Base3\\CoreFoundation\\' => $modules . '/CoreFoundation/src/', 'Base3\\Core\\' => $modules . '/Core/src/', 'Base3\\Base3WordPress\\' => $modules . '/Base3WordPress/src/'] as $prefix => $root) {
 		if (!str_starts_with($class, $prefix)) continue;
 		$path = $root . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
 		if (is_file($path)) require_once $path;
@@ -119,23 +119,23 @@ function ensure(bool $condition, string $message): void {
 	echo 'PASS ' . $message . PHP_EOL;
 }
 
-$manager = (new ReflectionClass(\Base3WordPress\Adapter\WordPressUsermanager::class))->newInstanceWithoutConstructor();
-$editor = \Base3\Usermanager\Role::named('editor');
-$admin = \Base3\Usermanager\Role::named('administrator');
+$manager = (new ReflectionClass(\Base3\Base3WordPress\Adapter\WordPressUsermanager::class))->newInstanceWithoutConstructor();
+$editor = \Base3\CoreFoundation\Usermanager\Role::named('editor');
+$admin = \Base3\CoreFoundation\Usermanager\Role::named('administrator');
 
-ensure($manager instanceof \Base3\Usermanager\Api\IUsermanager, 'implements complete IUsermanager contract');
+ensure($manager instanceof \Base3\CoreFoundation\Usermanager\Api\IUsermanager, 'implements complete IUsermanager contract');
 ensure($manager->getUser()->role === 'admin' && $manager->getUser()->userid === 'maintainer', 'current detailed identity and compatibility role');
 ensure($manager->getUserById('0002')->userid === 'writer', 'strict native numeric lookup supports leading zeros');
 foreach (['2x', '2.0', '-2', '0', '9223372036854775808', '', 'reader'] as $invalid) {
 	ensure($manager->getUserById($invalid) === null, 'invalid native ID rejected: ' . $invalid);
 }
 ensure($manager->hasRole($admin), 'native role slug matches');
-ensure(!$manager->hasRole(\Base3\Usermanager\Role::named('admin')), 'compatibility admin is not a fabricated native role');
-ensure($manager->hasRole(\Base3\Usermanager\Role::fromArray(['id' => 'administrator', 'name' => 'renamed'])), 'native role ID matches');
+ensure(!$manager->hasRole(\Base3\CoreFoundation\Usermanager\Role::named('admin')), 'compatibility admin is not a fabricated native role');
+ensure($manager->hasRole(\Base3\CoreFoundation\Usermanager\Role::fromArray(['id' => 'administrator', 'name' => 'renamed'])), 'native role ID matches');
 
 $roles = $manager->getRoles();
 ensure(count($roles) === 1 && $roles[0]->id === 'administrator' && $roles[0]->name === 'administrator', 'native role identity');
-ensure(count($roles[0]->permissions) === 2 && $roles[0]->permissions[0] instanceof \Base3\Usermanager\Permission, 'role permissions are DTOs, not strings');
+ensure(count($roles[0]->permissions) === 2 && $roles[0]->permissions[0] instanceof \Base3\CoreFoundation\Usermanager\Permission, 'role permissions are DTOs, not strings');
 ensure(count($manager->getAllRoles()) === 3, 'all native site roles exposed');
 $effective = $manager->getPermissions();
 $keys = array_map(static fn($permission): string => $permission->scope . '/' . $permission->permission, $effective);
@@ -151,10 +151,10 @@ ensure(count($all) === 3 && $all[0]->userid === 'maintainer', 'native directory 
 ensure($all[2]->lang === 'de' && $all[2]->roles === [] && $all[2]->role === '', 'bulk projection returns identity only with host locale');
 ensure($GLOBALS['role_lookups'] === 0 && $GLOBALS['last_user_query']['fields'] === ['ID', 'user_login', 'display_name', 'user_email'], 'bulk directory does not expand native roles');
 
-ensure($manager->assignRoleToUser(2, \Base3\Usermanager\Role::fromArray(['id'=>'subscriber', 'name'=>'wrong'])), 'native role assignment by ID');
+ensure($manager->assignRoleToUser(2, \Base3\CoreFoundation\Usermanager\Role::fromArray(['id'=>'subscriber', 'name'=>'wrong'])), 'native role assignment by ID');
 ensure($manager->hasRole($admin), 'current user role unchanged');
 ensure(in_array('subscriber', $GLOBALS['users'][2]->roles, true), 'target user gains native role');
-ensure($manager->revokeRoleFromUser(2, \Base3\Usermanager\Role::named('subscriber')), 'native role revocation');
+ensure($manager->revokeRoleFromUser(2, \Base3\CoreFoundation\Usermanager\Role::named('subscriber')), 'native role revocation');
 ensure(!in_array('subscriber', $GLOBALS['users'][2]->roles, true), 'target user loses native role');
 ensure(!$manager->revokeRoleFromUser(1, $admin), 'self role revocation is rejected');
 ensure(!$manager->revokeRoleFromUser(2, $admin), 'absent role cannot be revoked');
@@ -162,12 +162,12 @@ ensure(!$manager->assignRoleToGroup('editors', $editor) && !$manager->revokeRole
 
 $GLOBALS['editable'] = ['subscriber'];
 ensure(!$manager->assignRoleToUser(2, $admin), 'non-editable role cannot be assigned');
-ensure(!$manager->addPermissionToRole($editor, \Base3\Usermanager\Permission::for('wordpress', 'upload_files')), 'non-editable role cannot gain capability');
+ensure(!$manager->addPermissionToRole($editor, \Base3\CoreFoundation\Usermanager\Permission::for('wordpress', 'upload_files')), 'non-editable role cannot gain capability');
 $GLOBALS['editable'] = ['administrator', 'editor', 'subscriber'];
-ensure($manager->addPermissionToRole($editor, \Base3\Usermanager\Permission::for('wordpress', 'upload_files')), 'native role capability grant');
-ensure($manager->removePermissionFromRole($editor, \Base3\Usermanager\Permission::for('wordpress', 'upload_files')), 'native role capability removal');
-ensure(!$manager->addPermissionToRole($editor, \Base3\Usermanager\Permission::for('system', 'admin')), 'non-native capability scope denied');
-ensure(!$manager->removePermissionFromRole($editor, \Base3\Usermanager\Permission::for('wordpress', 'unknown')), 'unknown capability removal rejected');
+ensure($manager->addPermissionToRole($editor, \Base3\CoreFoundation\Usermanager\Permission::for('wordpress', 'upload_files')), 'native role capability grant');
+ensure($manager->removePermissionFromRole($editor, \Base3\CoreFoundation\Usermanager\Permission::for('wordpress', 'upload_files')), 'native role capability removal');
+ensure(!$manager->addPermissionToRole($editor, \Base3\CoreFoundation\Usermanager\Permission::for('system', 'admin')), 'non-native capability scope denied');
+ensure(!$manager->removePermissionFromRole($editor, \Base3\CoreFoundation\Usermanager\Permission::for('wordpress', 'unknown')), 'unknown capability removal rejected');
 
 ensure($manager->registUser('new-account', 'first-secret', ['email' => 'new@example.test']), 'native create_users registration');
 ensure($manager->getUserById(4)->email === 'new@example.test', 'new account resolved by native ID');
@@ -176,7 +176,7 @@ ensure($manager->changePassword('original', 'replacement'), 'native password cha
 ensure($GLOBALS['users'][1]->user_pass === 'replacement', 'native password change persisted');
 
 $GLOBALS['actor'] = 2;
-ensure(!$manager->assignRoleToUser(3, $admin) && !$manager->addPermissionToRole($editor, \Base3\Usermanager\Permission::for('wordpress', 'manage_options')), 'native role writes deny insufficient privilege');
+ensure(!$manager->assignRoleToUser(3, $admin) && !$manager->addPermissionToRole($editor, \Base3\CoreFoundation\Usermanager\Permission::for('wordpress', 'manage_options')), 'native role writes deny insufficient privilege');
 ensure(!$manager->registUser('unauthorized', 'pw'), 'native user creation denies insufficient privilege');
 ensure($manager->getAllUsers() === [], 'directory enumeration checks list_users');
 ensure($manager->getAllPermissions() === [], 'capability catalog checks native administrative privilege');

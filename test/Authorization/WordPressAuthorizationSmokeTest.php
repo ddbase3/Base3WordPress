@@ -8,12 +8,13 @@ if (!function_exists('mb_strlen')) { function mb_strlen(string $value): int { re
 spl_autoload_register(static function(string $class): void {
 	$root = dirname(__DIR__, 3);
 	$prefixes = [
-		'Base3\\' => $root . '/Base3Framework/src/',
-		'Base3WordPress\\' => $root . '/Base3WordPress/src/',
-		'Base3WordPressLab\\' => $root . '/Base3WordPressLab/src/',
-		'ClientStack\\' => $root . '/ClientStack/src/',
-		'UiFoundation\\' => $root . '/UiFoundation/src/',
-		'PulseCore\\' => $root . '/PulseCore/src/'
+		'Base3\\CoreFoundation\\' => $root . '/CoreFoundation/src/',
+		'Base3\\Core\\' => $root . '/Core/src/',
+		'Base3\\Base3WordPress\\' => $root . '/Base3WordPress/src/',
+		'Base3\\Base3WordPressLab\\' => $root . '/Base3WordPressLab/src/',
+		'Base3\\ClientStack\\' => $root . '/ClientStack/src/',
+		'Base3\\UiFoundation\\' => $root . '/UiFoundation/src/',
+		'Base3\\PulseCore\\' => $root . '/PulseCore/src/'
 	];
 	foreach ($prefixes as $prefix => $base) {
 		if (!str_starts_with($class, $prefix)) continue;
@@ -80,7 +81,7 @@ function current_user_can(string $capability, int|string|null $id = null): bool 
 function wp_create_nonce(string $action): string { return 'test-nonce'; }
 function wp_verify_nonce(string $nonce, string $action): int|false { return $nonce === 'test-nonce' ? 1 : false; }
 
-final class InMemorySettingsStore implements \Base3\Settings\Api\ISettingsStore {
+final class InMemorySettingsStore implements \Base3\CoreFoundation\Settings\Api\ISettingsStore {
 	public array $rows = [];
 	public function get(string $group, string $name, array $default = []): array { return $this->rows["$group/$name"] ?? $default; }
 	public function set(string $group, string $name, array $settings): void { $this->rows["$group/$name"] = $settings; }
@@ -91,24 +92,24 @@ final class InMemorySettingsStore implements \Base3\Settings\Api\ISettingsStore 
 	public function reload(): void {}
 }
 
-final class AudienceTestClassMap implements \Base3\Api\IClassMap {
+final class AudienceTestClassMap implements \Base3\CoreFoundation\Api\IClassMap {
 	public array $instances = [];
 	private mixed $nothing = null;
 	public function __construct() {
 		$this->instances = [
-			new \Base3\Usermanager\Definition\Base3AnonymousGroup(),
-			new \Base3\Usermanager\Definition\Base3AuthenticatedGroup(),
-			new \Base3WordPress\Group\Base3WordPressAdministrationGroup(),
-			new \Base3WordPressLab\Group\Base3WordPressDevelopmentGroup(),
-			new \Base3WordPress\Criterion\WordPressRoleCriterion(),
-			new \Base3WordPress\Criterion\WordPressCapabilityCriterion(),
-			new \Base3\Usermanager\Criterion\Base3AnonymousCriterion(),
-			new \Base3\Usermanager\Criterion\Base3AuthenticatedCriterion(),
-			new \Base3\Usermanager\Criterion\Base3UserIdCriterion(),
-			new \Base3\Usermanager\Criterion\Base3UserIdentityCriterion(),
-			new \Base3\Usermanager\Criterion\Base3EmailDomainCriterion(),
-			new \Base3WordPress\Test\Support\WordPressDemoAudienceFeature(),
-			new \ClientStack\GlobalChatbotLauncher\GlobalChatbotLauncherFeature(new AudienceTestTranslation())
+			new \Base3\Core\Usermanager\Definition\Base3AnonymousGroup(),
+			new \Base3\Core\Usermanager\Definition\Base3AuthenticatedGroup(),
+			new \Base3\Base3WordPress\Group\Base3WordPressAdministrationGroup(),
+			new \Base3\Base3WordPressLab\Group\Base3WordPressDevelopmentGroup(),
+			new \Base3\Base3WordPress\Criterion\WordPressRoleCriterion(),
+			new \Base3\Base3WordPress\Criterion\WordPressCapabilityCriterion(),
+			new \Base3\Core\Usermanager\Criterion\Base3AnonymousCriterion(),
+			new \Base3\Core\Usermanager\Criterion\Base3AuthenticatedCriterion(),
+			new \Base3\Core\Usermanager\Criterion\Base3UserIdCriterion(),
+			new \Base3\Core\Usermanager\Criterion\Base3UserIdentityCriterion(),
+			new \Base3\Core\Usermanager\Criterion\Base3EmailDomainCriterion(),
+			new \Base3\Base3WordPress\Test\Support\WordPressDemoAudienceFeature(),
+			new \Base3\ClientStack\GlobalChatbotLauncher\GlobalChatbotLauncherFeature(new AudienceTestTranslation())
 		];
 	}
 	public function instantiate(string $class) { return new $class(); }
@@ -143,13 +144,13 @@ function verify(bool $condition, string $description): void {
 	echo 'PASS ' . $description . PHP_EOL;
 }
 
-final class AudienceTestTranslation implements \Base3\Translation\Api\ITranslation {
+final class AudienceTestTranslation implements \Base3\CoreFoundation\Translation\Api\ITranslation {
 	public function translate(string $set, string $section, string $key, string $fallback = '', array $replacements = []): string { return $fallback; }
 }
-final class AudienceTestLinks implements \Base3\LinkTarget\Api\ILinkTargetService {
+final class AudienceTestLinks implements \Base3\CoreFoundation\LinkTarget\Api\ILinkTargetService {
 	public function getLink(array $target, array $params = []): string { return 'admin-ajax.php?' . http_build_query(array_merge(['name'=>$target['name'],'out'=>$target['out']], $params)); }
 }
-final class AudienceTestSession implements \Base3\Session\Api\ISession {
+final class AudienceTestSession implements \Base3\CoreFoundation\Session\Api\ISession {
 	private array $data = [];
 	public function started(): bool { return true; }
 	public function getId(): string { return 'test-session'; }
@@ -160,7 +161,7 @@ final class AudienceTestSession implements \Base3\Session\Api\ISession {
 	public function has(string $key): bool { return array_key_exists($key, $this->data); }
 	public function remove(string $key): void { unset($this->data[$key]); }
 }
-final class AudienceTestView implements \Base3\Api\IMvcView {
+final class AudienceTestView implements \Base3\CoreFoundation\Api\IMvcView {
 	private array $_ = [];
 	private string $path = '';
 	private string $file = '';
@@ -178,26 +179,26 @@ final class AudienceTestView implements \Base3\Api\IMvcView {
 
 $map = new AudienceTestClassMap();
 $store = new InMemorySettingsStore();
-$evaluator = new \Base3\Usermanager\UserCriterionEvaluator($map);
-$features = new \Base3WordPress\Service\WordPressFeatureConfiguration($store, $map, $evaluator);
-$groups = new \Base3WordPress\Service\WordPressGroupConfiguration($store, $map, $evaluator, $features);
-$manager = new \Base3WordPress\Adapter\WordPressUsermanager($groups, $evaluator);
-$service = new \Base3WordPress\Authorization\WordPressAuthorizationService($manager, $features, $evaluator);
-$map->instances[] = new \ClientStack\SettingsTab\AuthorizationgroupsSettingsTab(new AudienceTestTranslation(), $service);
-$map->instances[] = new \ClientStack\SettingsTab\AuthorizationfeaturesSettingsTab(new AudienceTestTranslation(), $service);
-$editor = new \Base3WordPress\Service\WordPressAudienceEditor($map, $evaluator);
-$permission = static fn(string $scope, string $operation, ?\Base3\Authorization\Dto\ResourceReference $resource = null) =>
-	new \Base3\Authorization\Dto\AuthorizationRequest('wordpress', \Base3\Usermanager\Permission::for($scope, $operation), $resource);
+$evaluator = new \Base3\Core\Usermanager\UserCriterionEvaluator($map);
+$features = new \Base3\Base3WordPress\Service\WordPressFeatureConfiguration($store, $map, $evaluator);
+$groups = new \Base3\Base3WordPress\Service\WordPressGroupConfiguration($store, $map, $evaluator, $features);
+$manager = new \Base3\Base3WordPress\Adapter\WordPressUsermanager($groups, $evaluator);
+$service = new \Base3\Base3WordPress\Authorization\WordPressAuthorizationService($manager, $features, $evaluator);
+$map->instances[] = new \Base3\ClientStack\SettingsTab\AuthorizationgroupsSettingsTab(new AudienceTestTranslation(), $service);
+$map->instances[] = new \Base3\ClientStack\SettingsTab\AuthorizationfeaturesSettingsTab(new AudienceTestTranslation(), $service);
+$editor = new \Base3\Base3WordPress\Service\WordPressAudienceEditor($map, $evaluator);
+$permission = static fn(string $scope, string $operation, ?\Base3\CoreFoundation\Authorization\Dto\ResourceReference $resource = null) =>
+	new \Base3\CoreFoundation\Authorization\Dto\AuthorizationRequest('wordpress', \Base3\CoreFoundation\Usermanager\Permission::for($scope, $operation), $resource);
 $names = static fn() => array_map(static fn($g) => $g->name, $manager->getGroups());
 verify(in_array('development', $names(), true), 'Bootstrap developer matches exact login');
 verify(in_array('administration', $names(), true), 'Native WordPress manage_options yields administration group');
 verify($service->decide($permission('system','admin'))->isAllowed(), 'WordPress manage_options authorizes BASE3 system/admin');
 verify($service->decide($permission('feature','wordpressdemoaudiencefeature'))->isAllowed(), 'Demo authenticated default works');
 verify($service->decide($permission('feature','globalchatbotlauncherfeature'))->isAllowed(), 'Global launcher default allows authenticated visitors');
-verify($service->decide($permission('wordpress','edit_post', new \Base3\Authorization\Dto\ResourceReference('wordpress','post',55)))->isAllowed(), 'WordPress edit_post meta-capability uses native resource ID');
-verify(!$service->decide($permission('wordpress','edit_post', new \Base3\Authorization\Dto\ResourceReference('wordpress','post',99)))->isAllowed(), 'Wrong resource ID denies');
-verify(!$service->decide(new \Base3\Authorization\Dto\AuthorizationRequest('wordpress', \Base3\Usermanager\Permission::for('system','admin'), null, new \Base3\Authorization\Dto\SubjectReference('wordpress','user',2)))->isAllowed(), 'Delegated principal denied');
-verify(!$service->decide(new \Base3\Authorization\Dto\AuthorizationRequest('other', \Base3\Usermanager\Permission::for('system','admin')))->isAllowed(), 'Unknown authority fails closed');
+verify($service->decide($permission('wordpress','edit_post', new \Base3\CoreFoundation\Authorization\Dto\ResourceReference('wordpress','post',55)))->isAllowed(), 'WordPress edit_post meta-capability uses native resource ID');
+verify(!$service->decide($permission('wordpress','edit_post', new \Base3\CoreFoundation\Authorization\Dto\ResourceReference('wordpress','post',99)))->isAllowed(), 'Wrong resource ID denies');
+verify(!$service->decide(new \Base3\CoreFoundation\Authorization\Dto\AuthorizationRequest('wordpress', \Base3\CoreFoundation\Usermanager\Permission::for('system','admin'), null, new \Base3\CoreFoundation\Authorization\Dto\SubjectReference('wordpress','user',2)))->isAllowed(), 'Delegated principal denied');
+verify(!$service->decide(new \Base3\CoreFoundation\Authorization\Dto\AuthorizationRequest('other', \Base3\CoreFoundation\Usermanager\Permission::for('system','admin')))->isAllowed(), 'Unknown authority fails closed');
 $GLOBALS['who'] = 2;
 verify(!in_array('development', $names(), true), 'Ordinary native editor is not an implicit BASE3 developer');
 verify(!$service->decide($permission('system','admin'))->isAllowed(), 'WordPress editor cannot administer system');
@@ -232,8 +233,8 @@ $rejected = false;
 try { $groups->remove('reviewers'); } catch (InvalidArgumentException) { $rejected = true; }
 verify($rejected, 'Custom group referenced by feature cannot be removed');
 $GLOBALS['who'] = 1;
-$native = new \Base3WordPress\Authorization\WordPressAuthorizationAdministrationService();
-$site = new \Base3\Authorization\Dto\ResourceReference('wordpress','site','global');
+$native = new \Base3\Base3WordPress\Authorization\WordPressAuthorizationAdministrationService();
+$site = new \Base3\CoreFoundation\Authorization\Dto\ResourceReference('wordpress','site','global');
 verify(!$native->describe('wordpress', $site)->canWrite, 'WordPress native capability catalogue explicitly reports read-only');
 verify(count($native->getSubjects($site)) === 3 && count($native->getGrants($site)) > 0, 'Native roles and grants come from WordPress');
 $GLOBALS['who'] = 0;
@@ -248,13 +249,13 @@ verify(!$service->decide($permission('feature','wordpressdemoaudiencefeature'))-
 echo 'WordPressAuthorizationSmokeTest OK' . PHP_EOL;
 
 $GLOBALS['users'][4] = new WP_User(4, 'other-site-admin', 'admin@example.org', ['administrator'], ['manage_options'=>true,'read'=>true]);
-$featureTab = $map->getInstanceByInterfaceName(\UiFoundation\Api\ISettingsTab::class, 'authorizationfeaturessettingstab');
-$groupTab = $map->getInstanceByInterfaceName(\UiFoundation\Api\ISettingsTab::class, 'authorizationgroupssettingstab');
+$featureTab = $map->getInstanceByInterfaceName(\Base3\UiFoundation\Api\ISettingsTab::class, 'authorizationfeaturessettingstab');
+$groupTab = $map->getInstanceByInterfaceName(\Base3\UiFoundation\Api\ISettingsTab::class, 'authorizationgroupssettingstab');
 $GLOBALS['who'] = 4;
 verify(in_array('development', $names(), true), 'Native WordPress administrator receives project development membership');
 verify($featureTab->isVisible(), 'Native WordPress administrator can see generic Features without an allowlist');
 verify($groupTab->getDisplayName() === 'authorizationgroupsdisplay', 'Shared group display is provided by generic settings discovery');
-$audiences = new \Base3WordPress\Authorization\WordPressAudienceAdministrationService($service, $manager, $groups, $features, $editor);
+$audiences = new \Base3\Base3WordPress\Authorization\WordPressAudienceAdministrationService($service, $manager, $groups, $features, $editor);
 verify(isset($audiences->getGroupView()['entries'][0]), 'Native WordPress administrator can open shared Groups without an allowlist');
 verify(isset($audiences->getFeatureView()['rows'][0]), 'Native WordPress administrator can open shared Features without an allowlist');
 $GLOBALS['who'] = 2;
@@ -274,14 +275,14 @@ verify($described[0]['kind'] === 'criterion' && $editor->parse($described, null)
 $session = new AudienceTestSession();
 $_GET = [];
 $_POST = [];
-$display = new \ClientStack\Display\AuthorizationGroupsDisplay(
-	$service, $audiences, \Base3\Core\Request::fromGlobals(), $session, new AudienceTestView(), new AudienceTestLinks(), new \Base3WordPress\Test\Support\AudienceTestAssetResolver()
+$display = new \Base3\ClientStack\Display\AuthorizationGroupsDisplay(
+	$service, $audiences, \Base3\Core\Request::fromGlobals(), $session, new AudienceTestView(), new AudienceTestLinks(), new \Base3\Base3WordPress\Test\Support\AudienceTestAssetResolver()
 );
 $html = $display->getOutput('html', true);
 verify(str_contains($html, 'data-base3-display="authorizationgroupsdisplay"') && str_contains($html, 'reviewers'), 'Shared ClientStack Groups template renders existing WordPress groups');
 $_POST = ['base3_group_action'=>'create', 'base3_group_csrf'=>$session->get('authorization.groups.csrf'), 'base3_group_name'=>'webteam', 'base3_group_description'=>'Website team'];
-$display = new \ClientStack\Display\AuthorizationGroupsDisplay(
-	$service, $audiences, \Base3\Core\Request::fromGlobals(), $session, new AudienceTestView(), new AudienceTestLinks(), new \Base3WordPress\Test\Support\AudienceTestAssetResolver()
+$display = new \Base3\ClientStack\Display\AuthorizationGroupsDisplay(
+	$service, $audiences, \Base3\Core\Request::fromGlobals(), $session, new AudienceTestView(), new AudienceTestLinks(), new \Base3\Base3WordPress\Test\Support\AudienceTestAssetResolver()
 );
 $createdHtml = $display->getOutput('html', true);
 verify(str_contains($createdHtml, 'BASE3 group created.') && str_contains($createdHtml, 'webteam'), 'Shared CSRF-protected Groups display creates WordPress-managed group');
@@ -305,8 +306,8 @@ $disallowed = false;
 try { $audiences->removeGroup('webteam'); } catch (InvalidArgumentException) { $disallowed = true; }
 verify($disallowed, 'Managed fallback group cannot be removed while referenced');
 $_POST = [];
-$featureDisplay = new \ClientStack\Display\AuthorizationFeaturesDisplay(
-	$service, $audiences, \Base3\Core\Request::fromGlobals(), $session, new AudienceTestView(), new AudienceTestLinks(), new \Base3WordPress\Test\Support\AudienceTestAssetResolver()
+$featureDisplay = new \Base3\ClientStack\Display\AuthorizationFeaturesDisplay(
+	$service, $audiences, \Base3\Core\Request::fromGlobals(), $session, new AudienceTestView(), new AudienceTestLinks(), new \Base3\Base3WordPress\Test\Support\AudienceTestAssetResolver()
 );
 $featureHtml = $featureDisplay->getOutput('html', true);
 verify(str_contains($featureHtml, 'data-base3-display="authorizationfeaturesdisplay"') && str_contains($featureHtml, 'wordpressdemoaudiencefeature'), 'Shared ClientStack Features template renders WordPress features');
@@ -316,8 +317,8 @@ $_POST = ['base3_feature_action'=>'save', 'base3_feature_csrf'=>$session->get('a
 		'authorizationgroupssettingstab'=>[['kind'=>'group', 'value'=>'administration']],
 		'authorizationfeaturessettingstab'=>[['kind'=>'group', 'value'=>'development']]
 	]];
-$featureDisplay = new \ClientStack\Display\AuthorizationFeaturesDisplay(
-	$service, $audiences, \Base3\Core\Request::fromGlobals(), $session, new AudienceTestView(), new AudienceTestLinks(), new \Base3WordPress\Test\Support\AudienceTestAssetResolver()
+$featureDisplay = new \Base3\ClientStack\Display\AuthorizationFeaturesDisplay(
+	$service, $audiences, \Base3\Core\Request::fromGlobals(), $session, new AudienceTestView(), new AudienceTestLinks(), new \Base3\Base3WordPress\Test\Support\AudienceTestAssetResolver()
 );
 verify(str_contains($featureDisplay->getOutput('html', true), 'Feature audiences saved.'), 'Shared CSRF-protected Features display saves WordPress feature audience');
 $GLOBALS['who'] = 2;
@@ -327,14 +328,14 @@ verify(!$service->decide($permission('feature','wordpressdemoaudiencefeature'))-
 $GLOBALS['who'] = 4;
 $_POST = [];
 http_response_code(200);
-$display = new \ClientStack\Display\AuthorizationGroupsDisplay(
-	$service, $audiences, \Base3\Core\Request::fromGlobals(), $session, new AudienceTestView(), new AudienceTestLinks(), new \Base3WordPress\Test\Support\AudienceTestAssetResolver()
+$display = new \Base3\ClientStack\Display\AuthorizationGroupsDisplay(
+	$service, $audiences, \Base3\Core\Request::fromGlobals(), $session, new AudienceTestView(), new AudienceTestLinks(), new \Base3\Base3WordPress\Test\Support\AudienceTestAssetResolver()
 );
 $out4 = $display->getOutput('html', true);
 verify(str_contains($out4, 'data-base3-display="authorizationgroupsdisplay"') && http_response_code() === 200,
 	'Native WordPress administrator opens the direct shared Groups display');
-$featureDisplay = new \ClientStack\Display\AuthorizationFeaturesDisplay(
-	$service, $audiences, \Base3\Core\Request::fromGlobals(), $session, new AudienceTestView(), new AudienceTestLinks(), new \Base3WordPress\Test\Support\AudienceTestAssetResolver()
+$featureDisplay = new \Base3\ClientStack\Display\AuthorizationFeaturesDisplay(
+	$service, $audiences, \Base3\Core\Request::fromGlobals(), $session, new AudienceTestView(), new AudienceTestLinks(), new \Base3\Base3WordPress\Test\Support\AudienceTestAssetResolver()
 );
 verify(str_contains($featureDisplay->getOutput('html', true), 'data-base3-display="authorizationfeaturesdisplay"'),
 	'Native WordPress administrator opens the direct shared Features display');

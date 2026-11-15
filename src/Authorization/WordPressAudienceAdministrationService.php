@@ -1,17 +1,17 @@
 <?php declare(strict_types=1);
 
-namespace Base3WordPress\Authorization;
+namespace Base3\Base3WordPress\Authorization;
 
-use Base3\Authorization\Api\IAuthorizationService;
-use Base3\Authorization\Dto\AuthorizationRequest;
-use Base3\Usermanager\Api\IUsermanager;
-use Base3\Usermanager\Permission;
-use Base3WordPress\Service\WordPressAudienceEditor;
-use Base3WordPress\Service\WordPressFeatureConfiguration;
-use Base3WordPress\Service\WordPressGroupConfiguration;
+use Base3\CoreFoundation\Authorization\Api\IAuthorizationService;
+use Base3\CoreFoundation\Authorization\Dto\AuthorizationRequest;
+use Base3\CoreFoundation\Usermanager\Api\IUsermanager;
+use Base3\CoreFoundation\Usermanager\Permission;
+use Base3\Base3WordPress\Service\WordPressAudienceEditor;
+use Base3\Base3WordPress\Service\WordPressFeatureConfiguration;
+use Base3\Base3WordPress\Service\WordPressGroupConfiguration;
 use InvalidArgumentException;
 use RuntimeException;
-use UiFoundation\Api\IAuthorizationAudienceAdministrationService;
+use Base3\UiFoundation\Api\IAuthorizationAudienceAdministrationService;
 
 /** WordPress host adapter: reuse ClientStack's Groups and Features displays without a second editor. */
 final class WordPressAudienceAdministrationService implements IAuthorizationAudienceAdministrationService {

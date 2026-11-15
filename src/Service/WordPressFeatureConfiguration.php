@@ -1,11 +1,11 @@
 <?php declare(strict_types=1);
 
-namespace Base3WordPress\Service;
+namespace Base3\Base3WordPress\Service;
 
-use Base3\Api\IClassMap;
-use Base3\Authorization\Api\IFeature;
-use Base3\Settings\Api\ISettingsStore;
-use Base3\Usermanager\UserCriterionEvaluator;
+use Base3\CoreFoundation\Api\IClassMap;
+use Base3\CoreFoundation\Authorization\Api\IFeature;
+use Base3\CoreFoundation\Settings\Api\ISettingsStore;
+use Base3\Core\Usermanager\UserCriterionEvaluator;
 use InvalidArgumentException;
 
 /** WordPress-hosted overrides of discoverable BASE3 feature audiences. */

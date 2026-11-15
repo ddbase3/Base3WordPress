@@ -1,8 +1,8 @@
 <?php declare(strict_types=1);
 
-namespace Base3WordPress\Adapter;
+namespace Base3\Base3WordPress\Adapter;
 
-use Base3\Api\ISystemService;
+use Base3\CoreFoundation\Api\ISystemService;
 
 final class WordPressSystemService implements ISystemService {
 

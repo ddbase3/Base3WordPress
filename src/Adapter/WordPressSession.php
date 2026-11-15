@@ -1,8 +1,8 @@
 <?php declare(strict_types=1);
 
-namespace Base3WordPress\Adapter;
+namespace Base3\Base3WordPress\Adapter;
 
-use Base3\Session\Api\ISession;
+use Base3\CoreFoundation\Session\Api\ISession;
 use RuntimeException;
 
 /** PHP session storage scoped to WordPress's validated login identity. */

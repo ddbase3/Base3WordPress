@@ -1,7 +1,7 @@
 # Base3WordPress
 
 BASE3's host integration for WordPress. Its `WordPressUsermanager` implements
-`Base3\Usermanager\Api\IUsermanager` using WordPress-native identities, site
+`Base3\CoreFoundation\Usermanager\Api\IUsermanager` using WordPress-native identities, site
 roles and capability metadata. The WordPress host remains responsible for
 account management and authorization decisions. The plugin registers the
 adapter under `IUsermanager` without changing its constructor or DI bindings.
@@ -28,7 +28,7 @@ all actual access checks.
 
 `getGroups()` evaluates code-owned and editable BASE3 groups through the shared
 `UserCriterionEvaluator`. The built-in `authenticated` and `anonymous` groups
-are owned only by `Base3Framework`; WordPress contributes `administration`
+are owned by `Core`; WordPress contributes `administration`
 without redefining either built-in group. The project-owned `development` group's fixed criteria
 include WordPress's native `manage_options` check, allowing site administrators
 to reach the feature editor without an extra identity allowlist. Only valid
@@ -115,12 +115,12 @@ multisite role editing, database permissions, filters and user visibility.
 ## Dynamic WordPress tools and FileManager
 
 The WordPress Tools menu uses canonical ClientStack `settingsdisplay` and the
-`UiFoundation\Api\ISettingsTab` classmap contributions supplied by all
+`Base3\UiFoundation\Api\ISettingsTab` classmap contributions supplied by all
 installed modules. The WordPress bridge checks `system/admin` and a WordPress
 `base3_admin_display` nonce at the HTTP boundary; the owning tab's feature
 audiences still decide visibility. Public game displays remain embeddable.
 
-The host composes the canonical `ClientStack\FileManager\FileUploadService`
+The host composes the canonical `Base3\ClientStack\FileManager\FileUploadService`
 and `FileManagerHttpService` lazily over its existing
 `WordPressManagedFileStorageService`. No FileBridge installation, new database,
 new owner index or storage migration is required. `WordPressFileStorage` now

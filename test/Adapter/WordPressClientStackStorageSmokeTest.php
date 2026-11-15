@@ -23,15 +23,15 @@ $assert = static function(bool $result, string $message): void {
 };
 
 try {
-	$service = new \Base3WordPress\Adapter\WordPressManagedFileStorageService(
-		new \Base3WordPress\Adapter\WordPressFileStorageFactory()
+	$service = new \Base3\Base3WordPress\Adapter\WordPressManagedFileStorageService(
+		new \Base3\Base3WordPress\Adapter\WordPressFileStorageFactory()
 	);
 	$storage = $service->openOrCreate('chatbot', 'default', 'collection');
 	$assert($storage->mkdir('docs'), 'Folder creation failed.');
 	$assert($storage->write('docs/example.pdf', '%PDF-1.7'), 'File creation failed.');
 	$assert(($storage->stat('docs')['type'] ?? '') === 'dir', 'Directory metadata must use dir.');
 	$assert(($storage->stat('docs/example.pdf')['type'] ?? '') === 'file', 'File metadata must use file.');
-	$descriptor = \ClientStack\FileManager\FileManagerHttpService::descriptor('docs', 'docs', $storage->stat('docs'));
+	$descriptor = \Base3\ClientStack\FileManager\FileManagerHttpService::descriptor('docs', 'docs', $storage->stat('docs'));
 	$assert($descriptor['kind'] === 'directory', 'Shared ClientStack descriptor must accept WordPress folder metadata.');
 	$assert($storage->read('docs/example.pdf') === '%PDF-1.7', 'Existing contents must remain unchanged.');
 
@@ -39,7 +39,7 @@ try {
 	$copy = $service->openOrCreate('chatbot', 'copy', 'collection');
 	$assert($copy->read('docs/example.pdf') === '%PDF-1.7', 'Managed-storage owner copy failed.');
 
-	$uploads = new \ClientStack\FileManager\FileUploadService($service, DIR_LOCAL . 'filemanager-upload/');
+	$uploads = new \Base3\ClientStack\FileManager\FileUploadService($service, DIR_LOCAL . 'filemanager-upload/');
 	$session = $uploads->start('chatbot', 'default', 'collection', '42', 50 * 1024 * 1024, [
 		'name' => 'document.pdf', 'path' => 'docs', 'size' => 4, 'chunkSize' => 4, 'totalChunks' => 1
 	]);
@@ -49,7 +49,7 @@ try {
 	$assert(is_dir(DIR_LOCAL . 'filemanager-upload'), 'Existing WordPress upload temp root changed.');
 	$uploads->abort('chatbot', 'default', 'collection', '42', $session['uploadId']);
 	$assert($storage->read('docs/example.pdf') === '%PDF-1.7', 'Upload session modified existing files.');
-	$assert(count(\ClientStack\FileManager\FileManagerHttpService::buildEndpoints('admin-ajax.php?action=base3_dispatch')) === 13, 'Endpoint count changed.');
+	$assert(count(\Base3\ClientStack\FileManager\FileManagerHttpService::buildEndpoints('admin-ajax.php?action=base3_dispatch')) === 13, 'Endpoint count changed.');
 	print "WordPressClientStackStorageSmokeTest OK: owner copy, descriptor, original file data, chunk session, 13 endpoints.\n";
 } finally {
 	$iterator = new RecursiveIteratorIterator(

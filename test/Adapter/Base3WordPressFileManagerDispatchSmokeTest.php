@@ -1,7 +1,7 @@
 <?php declare(strict_types=1);
 
 // Standalone, isolated dispatch smoke test. Run with PHP CLI (no WordPress bootstrap needed).
-namespace Base3\Api {
+namespace Base3\CoreFoundation\Api {
 	interface IOutput {
 		public static function getName(): string;
 		public function getOutput(string $out = 'html', bool $final = false): string;
@@ -17,11 +17,11 @@ namespace Base3\Api {
 	}
 }
 
-namespace Base3\Accesscontrol\Api {
+namespace Base3\CoreFoundation\Accesscontrol\Api {
 	interface IAccesscontrol { public function authenticate(): void; }
 }
 
-namespace Base3\Usermanager {
+namespace Base3\CoreFoundation\Usermanager {
 	final class Permission {
 		public function __construct(public string $scope, public string $permission) {}
 		public static function for(string $scope, string $permission, mixed $target = null): self {
@@ -30,46 +30,46 @@ namespace Base3\Usermanager {
 	}
 }
 
-namespace Base3\Usermanager\Api {
+namespace Base3\CoreFoundation\Usermanager\Api {
 	interface IUsermanager {
 		public function getUser(): ?object;
 		public function getGroups(): array;
 	}
 }
 
-namespace Base3\Authorization\Dto {
+namespace Base3\CoreFoundation\Authorization\Dto {
 	final class AuthorizationRequest {
-		public function __construct(public string $authority, public \Base3\Usermanager\Permission $permission) {}
+		public function __construct(public string $authority, public \Base3\CoreFoundation\Usermanager\Permission $permission) {}
 	}
 	final class AuthorizationDecision {
 		public function __construct(private bool $allowed) {}
 		public function isAllowed(): bool { return $this->allowed; }
 	}
 }
-namespace Base3\Authorization\Api {
+namespace Base3\CoreFoundation\Authorization\Api {
 	interface IAuthorizationService {
 		public function getDefaultAuthority(): string;
-		public function decide(\Base3\Authorization\Dto\AuthorizationRequest $request): \Base3\Authorization\Dto\AuthorizationDecision;
+		public function decide(\Base3\CoreFoundation\Authorization\Dto\AuthorizationRequest $request): \Base3\CoreFoundation\Authorization\Dto\AuthorizationDecision;
 	}
 }
 
-namespace Base3\Translation\Api {
+namespace Base3\CoreFoundation\Translation\Api {
 	interface ITranslation {
 		public function translate(string $scope, string $domain, string $key, string $fallback = ''): string;
 	}
 }
 
-namespace Base3\LinkTarget\Api {
+namespace Base3\CoreFoundation\LinkTarget\Api {
 	interface ILinkTargetService {
 		public function getLink(array $target, array $params = []): string;
 	}
 }
 
-namespace ResourceFoundation\Api {
+namespace Base3\ResourceFoundation\Api {
 	interface IManagedFileStorageService { public const MODE_COLLECTION = 'collection'; }
 }
 
-namespace ClientStack\FileManager {
+namespace Base3\ClientStack\FileManager {
 	/** Spy matching the shared HTTP adapter's public protocol. */
 	final class FileManagerHttpService {
 		public const DEFAULT_MAX_FILE_SIZE = 50 * 1024 * 1024;
@@ -88,7 +88,7 @@ namespace ClientStack\FileManager {
 	}
 }
 
-namespace Base3WordPress\Adapter {
+namespace Base3\Base3WordPress\Adapter {
 	function check_ajax_referer(string $nonceAction, string $queryArg, bool $die = true): int|false {
 		$GLOBALS['nonce_checks'][] = [$nonceAction, $queryArg, $die];
 		return ($GLOBALS['nonce_valid'] ?? false) ? 1 : false;
@@ -100,7 +100,7 @@ namespace Base3WordPressBridge {
 	final class TestContainer {
 		public function __construct(public object $map, public object $auth) {}
 		public function get(string $key): object {
-			return $key === \Base3\Api\IClassMap::class ? $this->map : $this->auth;
+			return $key === \Base3\CoreFoundation\Api\IClassMap::class ? $this->map : $this->auth;
 		}
 	}
 	final class Runtime {
@@ -110,14 +110,14 @@ namespace Base3WordPressBridge {
 		public static function container(): TestContainer { return self::$container; }
 		public static function finish(): void { self::$finishes++; }
 	}
-	final class DummyMap implements \Base3\Api\IClassMap {
+	final class DummyMap implements \Base3\CoreFoundation\Api\IClassMap {
 		public array $calls = [];
 		public function getInstanceByInterfaceName($interface, $name, $retry = false) {
 			$this->calls[] = [$interface, $name];
-			return $interface === \Base3\Api\IOutput::class ? new DummyOutput() : null;
+			return $interface === \Base3\CoreFoundation\Api\IOutput::class ? new DummyOutput() : null;
 		}
 	}
-	final class DummyOutput implements \Base3\Api\IOutput {
+	final class DummyOutput implements \Base3\CoreFoundation\Api\IOutput {
 		public static function getName(): string { return 'base3wordpressfilemanageroutput'; }
 		public function getOutput(string $out = 'html', bool $final = false): string {
 			http_response_code(403);
@@ -127,7 +127,7 @@ namespace Base3WordPressBridge {
 	final class AdminBridge {
 		public static function canDispatch(string $name, bool $ajax): bool { return true; }
 	}
-	final class DummyAuth implements \Base3\Accesscontrol\Api\IAccesscontrol {
+	final class DummyAuth implements \Base3\CoreFoundation\Accesscontrol\Api\IAccesscontrol {
 		public function authenticate(): void {}
 	}
 }
@@ -137,14 +137,14 @@ namespace {
 	function wp_die(string $message, string $title, array $args): never {
 		throw new \RuntimeException('wp_die response=' . ($args['response'] ?? 0));
 	}
-	use Base3\Api\IRequest;
-	use Base3\LinkTarget\Api\ILinkTargetService;
-	use Base3\Translation\Api\ITranslation;
-	use Base3\Usermanager\Api\IUsermanager;
-	use Base3\Usermanager\Permission;
-	use Base3WordPress\Adapter\Base3WordPressFileManagerOutput;
-	use ClientStack\FileManager\FileManagerHttpService;
-	use Base3WordPressLab\Service\WordPressChatbotDisplayConfiguration;
+	use Base3\CoreFoundation\Api\IRequest;
+	use Base3\CoreFoundation\LinkTarget\Api\ILinkTargetService;
+	use Base3\CoreFoundation\Translation\Api\ITranslation;
+	use Base3\CoreFoundation\Usermanager\Api\IUsermanager;
+	use Base3\CoreFoundation\Usermanager\Permission;
+	use Base3\Base3WordPress\Adapter\Base3WordPressFileManagerOutput;
+	use Base3\ClientStack\FileManager\FileManagerHttpService;
+	use Base3\Base3WordPressLab\Service\WordPressChatbotDisplayConfiguration;
 
 	require_once __DIR__ . '/../../src/Adapter/Base3WordPressFileManagerOutput.php';
 	require_once __DIR__ . '/../../../Base3WordPressLab/src/Service/WordPressChatbotDisplayConfiguration.php';
@@ -168,11 +168,11 @@ namespace {
 		public function getUser(): ?object { return $this->user; }
 	}
 
-	final class DummyAuthorization implements \Base3\Authorization\Api\IAuthorizationService {
+	final class DummyAuthorization implements \Base3\CoreFoundation\Authorization\Api\IAuthorizationService {
 		public function __construct(private bool $allowed) {}
 		public function getDefaultAuthority(): string { return 'wordpress'; }
-		public function decide(\Base3\Authorization\Dto\AuthorizationRequest $request): \Base3\Authorization\Dto\AuthorizationDecision {
-			return new \Base3\Authorization\Dto\AuthorizationDecision($this->allowed && $request->permission->scope === 'system');
+		public function decide(\Base3\CoreFoundation\Authorization\Dto\AuthorizationRequest $request): \Base3\CoreFoundation\Authorization\Dto\AuthorizationDecision {
+			return new \Base3\CoreFoundation\Authorization\Dto\AuthorizationDecision($this->allowed && $request->permission->scope === 'system');
 		}
 	}
 
@@ -249,7 +249,7 @@ namespace {
 	catch (\RuntimeException $error) { $finishedWith403 = $error->getMessage() === 'wp_die response=403'; }
 	$body = ob_get_clean();
 	verify($finishedWith403 && $body === '{"message":"denied"}', 'generic AJAX dispatch retains output HTTP status');
-	verify($map->calls === [[\Base3\Api\IDisplay::class, 'base3wordpressfilemanageroutput'], [\Base3\Api\IOutput::class, 'base3wordpressfilemanageroutput']], 'generic AJAX resolves discovered IOutput');
+	verify($map->calls === [[\Base3\CoreFoundation\Api\IDisplay::class, 'base3wordpressfilemanageroutput'], [\Base3\CoreFoundation\Api\IOutput::class, 'base3wordpressfilemanageroutput']], 'generic AJAX resolves discovered IOutput');
 	verify(\Base3WordPressBridge\Runtime::$finishes === 1, 'generic AJAX completes framework runtime');
 
 	echo 'PASS: FileManager dispatch smoke test complete' . PHP_EOL;

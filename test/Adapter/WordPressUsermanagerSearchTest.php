@@ -1,8 +1,8 @@
 <?php declare(strict_types=1);
 
-namespace Base3WordPress\Test\Adapter;
+namespace Base3\Base3WordPress\Test\Adapter;
 
-use Base3WordPress\Adapter\WordPressUsermanager;
+use Base3\Base3WordPress\Adapter\WordPressUsermanager;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;

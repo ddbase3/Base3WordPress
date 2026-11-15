@@ -1,13 +1,13 @@
 <?php declare(strict_types=1);
 
-namespace Base3WordPress\Authorization;
+namespace Base3\Base3WordPress\Authorization;
 
-use Base3\Authorization\Api\IAuthorizationService;
-use Base3\Authorization\Dto\AuthorizationDecision;
-use Base3\Authorization\Dto\AuthorizationRequest;
-use Base3\Usermanager\Api\IUsermanager;
-use Base3\Usermanager\UserCriterionEvaluator;
-use Base3WordPress\Service\WordPressFeatureConfiguration;
+use Base3\CoreFoundation\Authorization\Api\IAuthorizationService;
+use Base3\CoreFoundation\Authorization\Dto\AuthorizationDecision;
+use Base3\CoreFoundation\Authorization\Dto\AuthorizationRequest;
+use Base3\CoreFoundation\Usermanager\Api\IUsermanager;
+use Base3\Core\Usermanager\UserCriterionEvaluator;
+use Base3\Base3WordPress\Service\WordPressFeatureConfiguration;
 use InvalidArgumentException;
 use Throwable;
 

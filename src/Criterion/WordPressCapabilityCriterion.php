@@ -1,9 +1,9 @@
 <?php declare(strict_types=1);
 
-namespace Base3WordPress\Criterion;
+namespace Base3\Base3WordPress\Criterion;
 
-use Base3\Usermanager\Api\IUserCriterion;
-use Base3\Usermanager\User;
+use Base3\CoreFoundation\Usermanager\Api\IUserCriterion;
+use Base3\CoreFoundation\Usermanager\User;
 use InvalidArgumentException;
 
 /** Evaluates a native WordPress global capability through its authoritative permission API. */

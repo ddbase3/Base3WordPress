@@ -1,10 +1,10 @@
 <?php declare(strict_types=1);
 
-namespace Base3WordPress\Service;
+namespace Base3\Base3WordPress\Service;
 
-use Base3\Api\IClassMap;
-use Base3\Usermanager\Api\IUserCriterion;
-use Base3\Usermanager\UserCriterionEvaluator;
+use Base3\CoreFoundation\Api\IClassMap;
+use Base3\CoreFoundation\Usermanager\Api\IUserCriterion;
+use Base3\Core\Usermanager\UserCriterionEvaluator;
 use InvalidArgumentException;
 
 /** Shared, lossless form adapter for the existing BASE3 criterion-expression grammar. */

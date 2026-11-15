@@ -1,13 +1,13 @@
 <?php declare(strict_types=1);
 
-namespace Base3WordPress\Adapter;
+namespace Base3\Base3WordPress\Adapter;
 
-use Base3\Usermanager\Api\IUsermanager;
-use Base3\Usermanager\Permission;
-use Base3\Usermanager\Role;
-use Base3\Usermanager\User;
-use Base3\Usermanager\UserCriterionEvaluator;
-use Base3WordPress\Service\WordPressGroupConfiguration;
+use Base3\CoreFoundation\Usermanager\Api\IUsermanager;
+use Base3\CoreFoundation\Usermanager\Permission;
+use Base3\CoreFoundation\Usermanager\Role;
+use Base3\CoreFoundation\Usermanager\User;
+use Base3\Core\Usermanager\UserCriterionEvaluator;
+use Base3\Base3WordPress\Service\WordPressGroupConfiguration;
 
 /** Exposes native WordPress identity, roles and capability metadata to BASE3. */
 final class WordPressUsermanager implements IUsermanager {

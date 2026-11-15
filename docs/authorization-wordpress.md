@@ -27,7 +27,7 @@ is rejected instead of simulating atomic capability replacement.
 
 ## Code-owned and custom groups
 
-The canonical `Base3Framework` `IGroup` definitions own `anonymous` and
+The canonical `Core` `IGroup` definitions own `anonymous` and
 `authenticated`, using their existing authenticated/anonymous criteria. The
 WordPress adapter does not redeclare those logical groups. `Base3WordPress`
 provides only the WordPress-specific `administration` group, matched by the
@@ -92,7 +92,7 @@ schema-backed criteria, including email-domain matching. Advanced `any`, `all`,
 `not` expressions can be edited as JSON without losing existing conditions.
 Native WP permissions are not implicitly granted by feature audiences.
 
-The canonical `ClientStack\GlobalChatbotLauncher\GlobalChatbotLauncherFeature`
+The canonical `Base3\ClientStack\GlobalChatbotLauncher\GlobalChatbotLauncherFeature`
 declares `feature/globalchatbotlauncherfeature` with the `authenticated` default
 audience. The former duplicate WordPressLab feature declaration is removed.
 `GlobalChatbot` checks the shared feature before footer launcher rendering and
@@ -184,7 +184,7 @@ requires the current site's native `capabilities` usermeta key, matching
 WordPress's normal site-membership filter. Actual multisite host deployments
 remain subject to integration testing.
 
-Each matching `Base3\Usermanager\User` contains the native ID, login, display
+Each matching `Base3\CoreFoundation\Usermanager\User` contains the native ID, login, display
 name, email, and language (user-specific `locale`, or the current site default).
 Role and capability metadata are deliberately left unresolved for listing;
 `getUserById()` remains the existing detailed identity lookup. Search results

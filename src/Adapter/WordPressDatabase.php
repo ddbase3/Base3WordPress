@@ -1,8 +1,8 @@
 <?php declare(strict_types=1);
 
-namespace Base3WordPress\Adapter;
+namespace Base3\Base3WordPress\Adapter;
 
-use Base3\Database\Api\IDatabase;
+use Base3\CoreFoundation\Database\Api\IDatabase;
 use RuntimeException;
 
 /** Independent SQL connection to the *existing* WordPress MariaDB database.

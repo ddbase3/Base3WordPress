@@ -1,10 +1,10 @@
 <?php declare(strict_types=1);
 
-namespace Base3WordPress\Adapter;
+namespace Base3\Base3WordPress\Adapter;
 
-use ResourceFoundation\Api\IFileStorage;
-use ResourceFoundation\Api\IFileStorageFactory;
-use ResourceFoundation\Api\IManagedFileStorageService;
+use Base3\ResourceFoundation\Api\IFileStorage;
+use Base3\ResourceFoundation\Api\IFileStorageFactory;
+use Base3\ResourceFoundation\Api\IManagedFileStorageService;
 use RuntimeException;
 
 /** Deterministic owner-scoped storages, without a second owner registry or state layer. */

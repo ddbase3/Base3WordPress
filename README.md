@@ -135,3 +135,27 @@ Run from the WordPress plugin directory:
 php modules/Base3WordPress/test/Authorization/WordPressAuthorizationSmokeTest.php
 php modules/Base3WordPress/test/Adapter/Base3WordPressFileManagerDispatchSmokeTest.php
 ```
+
+
+## Grid transport regression
+
+The WordPress host reserves `action=base3_dispatch` for its AJAX transport.
+Fixed BASE3 GET operations must be passed to `ILinkTargetService`, which
+encodes them as `base3_action`; dynamic GET grid parameters must not overwrite
+the transport action. The existing `WordPressRequest` adapter restores the
+domain action, and explicit POST actions take precedence. No new dispatcher
+or authorization rule is required.
+
+From this module directory:
+
+```bash
+node test/Adapter/WordPressGridActionTransportSmokeTest.mjs
+php test/Adapter/WordPressGridActionTransportSmokeTest.php
+```
+
+The JavaScript regression executes the actual request mappers and shared
+AjaxAdapter with WordPress, standalone and ILIAS URL fixtures, checking
+initial list retrieval and HTTP 403 propagation. The PHP smoke exercises the
+actual link builders, WordPress adapter and dispatch preparation with isolated
+WordPress function stubs. Neither test replaces installed WordPress HTTP
+verification or proves live authorization.

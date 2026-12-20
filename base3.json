@@ -1,14 +1,23 @@
 {
-  "manifestVersion": 1,
-  "name": "Base3WordPress",
-  "namespace": "Base3\\Base3WordPress",
-  "version": "0.4.0",
-  "description": "Native WordPress integration adapters for the BASE3 runtime.",
-  "dependencies": {
-    "Core": ">=4.10.0",
-    "CoreFoundation": ">=4.10.0",
-    "ResourceFoundation": ">=4.5.0",
-    "UiFoundation": ">=4.3.0",
-    "ClientStack": ">=4.23.0"
-  }
+	"manifestVersion": 1,
+	"name": "Base3WordPress",
+	"namespace": "Base3\\Base3WordPress",
+	"version": "5.0.0",
+	"description": "Native WordPress integration adapters for the BASE3 runtime.",
+	"license": "GPL-3.0-or-later",
+	"maintainers": [
+		{
+			"name": "Daniel Dahme",
+			"url": "https://www.base3.de",
+			"email": "info@base3.de"
+		}
+	],
+	"repository": "https://github.com/ddbase3/Base3WordPress",
+	"dependencies": {
+		"Core": ">=5.0.0",
+		"CoreFoundation": ">=5.0.0",
+		"ResourceFoundation": ">=5.0.0",
+		"UiFoundation": ">=5.0.0",
+		"ClientStack": ">=5.0.0"
+	}
 }

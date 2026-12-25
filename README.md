@@ -159,3 +159,86 @@ initial list retrieval and HTTP 403 propagation. The PHP smoke exercises the
 actual link builders, WordPress adapter and dispatch preparation with isolated
 WordPress function stubs. Neither test replaces installed WordPress HTTP
 verification or proves live authorization.
+
+
+## Connection and session lifecycle (CoreFoundation 5.1.7)
+
+The existing WordPress integration requires CoreFoundation >=5.1.7. Its
+two adapters use the shared `AbstractDatabase` and `AbstractSession`
+lifecycle contracts, without a new service binding or storage migration.
+
+- `WordPressDatabase` continues to own its own mysqli connection using
+  the existing WordPress database configuration. It does not manage
+  `$wpdb`. Before dispatching new work outside a transaction or connection
+  scope, an idle connection is checked with a read-only probe. A known lost
+  connection may be replaced; an application statement that failed is never
+  retried automatically. Use `withConnectionScope()` for advisory locks,
+  temporary tables and connection-specific SQL state. A scope pins the
+  connection, as does a transaction. Commit and rollback never reconnect.
+  A failed rollback is reported and the uncertain connection is discarded.
+- `WordPressSession` retains the existing PHP session, the `_base3`
+  namespace, cookie configuration and WordPress login-bound identity
+  rotation. `release()` saves changes and releases the session lock.
+  `getId()` retains the established ID without locking. Short
+  `withSession()` callbacks load current data, operate under the original
+  lock, and release a lock acquired by the callback, including on exceptions.
+  After release, individual accesses also use short scopes. Use a single
+  scope for read/modify/write sequences; scopes are not transactions and
+  must not enclose model calls or sandbox waits.
+- On reopening, the adapter verifies both the original native PHP session
+  and its persisted login binding. WordPress may retain its current user
+  and user metadata in memory during a long request. The adapter therefore
+  invalidates the native user-meta cache entry and verifies the existing
+  login token with WordPress's own `WP_Session_Tokens` manager. Revoked
+  tokens, changed bindings and missing native sessions do not start a
+  replacement session. This revalidation applies to resumed session access;
+  it is not an immediate cancellation mechanism for all agent work and is
+  not atomic with WordPress logout. Native WordPress authorization checks
+  remain independently required.
+- The shared native lifecycle does not establish a new session in CLI.
+  It can adopt an already active native PHP session and resume its own
+  released session. Web initialization retains the existing cookie policy;
+  the WordPress lab bootstrap already skips WP-CLI session initialization.
+  The native save handler must implement locking and strict session-ID
+  validation. Deployments with a custom handler or token manager must
+  verify those properties and fresh token checks.
+
+Apply the integration-only ZIP from the `base3-wordpress` plugin root,
+not from the WordPress installation root. Regenerate the BASE3 classmap
+and constructor caches if present. With the default bridge configuration
+these are `wp-content/base3-private/cache/classmap.php` and
+`wp-content/base3-private/cache/ctorcache.php`. If
+`BASE3_WORDPRESS_DATA_DIR` is configured, use its `cache/` directory.
+No other cache or persisted user data needs to be removed.
+
+Run from the plugin root:
+
+```sh
+php modules/Base3WordPress/test/Adapter/WordPressSessionLifecycleSmokeTest.php
+php modules/Base3WordPress/test/Authorization/WordPressAuthorizationSmokeTest.php
+php modules/Base3WordPress/test/Bootstrap/WordPressCoreSplitBootstrapSmokeTest.php
+```
+
+The session smoke uses real PHP file sessions and a child PHP process
+(`proc_open`), with isolated WordPress function/token-manager doubles.
+It checks release/reopen after output, concurrent updates, nested scopes,
+exception cleanup, ID stability, deletion, identity changes and native token
+revocation despite stale cached metadata. It does not boot WordPress.
+
+The database smoke needs mysqli and an explicitly configured disposable
+MySQL/MariaDB database. Set `BASE3_WP_TEST_DB_HOST`,
+`BASE3_WP_TEST_DB_NAME`, `BASE3_WP_TEST_DB_USER` and
+`BASE3_WP_TEST_DB_PASSWORD` in the test process environment, then run:
+
+```sh
+php modules/Base3WordPress/test/Adapter/WordPressDatabaseLifecycleSmokeTest.php
+```
+
+It tests idle disconnect/reconnect, physical connection pinning, lost locks,
+lost transactions, actual rollback and non-strict mysqli errors. The test
+uses only per-connection state, a unique advisory lock and a temporary table;
+it does not alter application tables or global server configuration.
+On an installed WordPress site, additionally test a long chatbot request
+with a second authenticated request in parallel, and a separate session
+revoked while the first request waits. These runtime tests must be run in
+the target PHP/WordPress environment; static checks do not prove them.

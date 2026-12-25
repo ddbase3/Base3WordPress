@@ -15,7 +15,7 @@
 	"repository": "https://github.com/ddbase3/Base3WordPress",
 	"dependencies": {
 		"Core": ">=5.0.0",
-		"CoreFoundation": ">=5.0.0",
+		"CoreFoundation": ">=5.1.7",
 		"ResourceFoundation": ">=5.0.0",
 		"UiFoundation": ">=5.0.0",
 		"ClientStack": ">=5.0.0"

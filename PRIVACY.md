@@ -136,3 +136,37 @@ The WordPress-specific `administration` and project-owned `development`
 membership rules remain unchanged. No stored membership records are migrated,
 no new personal data is collected, and existing `ISettingsStore` records and
 retention behaviors remain the same. The existing private file storage is untouched.
+
+
+## Database and session lifecycle (2026-12-25)
+
+The existing BASE3 PHP session namespace and login binding
+(`_base3`, `_base3_auth_context`) are unchanged. The binding contains an
+anonymous marker or the native WordPress user ID and a keyed hash of the
+WordPress login session token. The raw token is used in request memory by
+the existing host binding and its native token verification, not deliberately
+persisted or logged by this adapter. On resume, the adapter invalidates the
+existing WordPress user-meta cache entry and uses the native token manager
+to verify whether the token is still valid. Rejected sessions are not replaced
+or written by the resume operation. Normal session release saves current
+state to the same configured PHP session handler while freeing its lock;
+short scopes do not create an additional data store. Explicit session
+destruction still destroys the native PHP session and does not itself log
+the user out of WordPress.
+
+WordPress owns login-token issuance, expiry and revocation. PHP session
+retention/deletion, access to the configured native save handler, backups,
+cache storage and any custom WordPress token-manager processing remain
+deployment-specific. Native-token verification at resume does not guarantee
+immediate cancellation of unrelated in-flight agent work. The native
+session handler's locking and strict-ID support must be verified.
+
+BASE3 continues to use its existing separate mysqli connection to the
+configured WordPress database. Read-only liveness probes do not carry
+application user data; application statements with uncertain outcomes are
+not replayed. No new database, schema, external recipient or transfer is
+introduced. Host SQL/error logging, database retention and backup deletion
+remain the operator's responsibility. The new isolated regression scripts
+use synthetic session identities and temporary test data, not production
+user metadata. These source-level changes do not establish deployment
+compliance or actual host retention and revocation behavior.

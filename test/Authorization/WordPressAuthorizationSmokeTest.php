@@ -116,6 +116,28 @@ final class AudienceTestClassMap implements \Base3\CoreFoundation\Api\IClassMap 
 	public function instantiateWith(string $class, array $arguments = []) { return new $class(); }
 	public function generate($regenerate = false): void {}
 	public function getApps() { return []; }
+
+	/** Lists interfaces known from explicitly registered fixture instances. */
+	public function getInterfaces(): array {
+		$interfaces = [];
+		foreach ($this->instances as $instance) {
+			foreach (class_implements($instance) ?: [] as $interface) $interfaces[$interface] = true;
+		}
+		$names = array_keys($interfaces);
+		sort($names, SORT_STRING);
+		return $names;
+	}
+
+	/** Lists the registered implementation classes without creating new instances. */
+	public function getClassesByInterface(string $interface): array {
+		if (!interface_exists($interface)) return [];
+		$classes = [];
+		foreach ($this->instances as $instance) {
+			if ($instance instanceof $interface) $classes[] = $instance::class;
+		}
+		return array_values(array_unique($classes));
+	}
+
 	public function &getInstances(array $criteria = []) { $items = []; return $items; }
 	public function &getInstancesByInterface($interface) {
 		$items = array_values(array_filter($this->instances, static fn($instance) => $instance instanceof $interface));
@@ -196,6 +218,12 @@ final class AudienceTestView implements \Base3\CoreFoundation\Api\IMvcView {
 }
 
 $map = new AudienceTestClassMap();
+verify(in_array(\Base3\CoreFoundation\Usermanager\Api\IGroup::class, $map->getInterfaces(), true), 'Fixture lists registered group interface');
+verify(
+	in_array(\Base3\Core\Usermanager\Definition\Base3AuthenticatedGroup::class, $map->getClassesByInterface(\Base3\CoreFoundation\Usermanager\Api\IGroup::class), true),
+	'Fixture lists registered group classes without instantiation'
+);
+verify($map->getClassesByInterface('MissingFixtureInterface') === [], 'Fixture has no implementations for an unknown interface');
 $store = new InMemorySettingsStore();
 $evaluator = new \Base3\Core\Usermanager\UserCriterionEvaluator($map);
 $features = new \Base3\Base3WordPress\Service\WordPressFeatureConfiguration($store, $map, $evaluator);

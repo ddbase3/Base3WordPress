@@ -242,3 +242,12 @@ On an installed WordPress site, additionally test a long chatbot request
 with a second authenticated request in parallel, and a separate session
 revoked while the first request waits. These runtime tests must be run in
 the target PHP/WordPress environment; static checks do not prove them.
+
+## Classmap authorization smoke fixture
+
+The WordPress authorization smoke fixture implements the current CoreFoundation
+IClassMap discovery methods getInterfaces and getClassesByInterface using
+its existing synthetic registry. It enumerates indexed interfaces and
+registered concrete classes without instantiating services. The smoke checks
+known group discovery and an unknown interface before the existing authorization
+assertions. Production discovery and authorization are unchanged.

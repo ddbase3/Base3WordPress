@@ -170,3 +170,10 @@ remain the operator's responsibility. The new isolated regression scripts
 use synthetic session identities and temporary test data, not production
 user metadata. These source-level changes do not establish deployment
 compliance or actual host retention and revocation behavior.
+
+## Classmap authorization test fixture
+
+The WordPress authorization smoke enumerates only its synthetic in-process
+class registry. The test-only contract alignment does not create sessions,
+inspect real users, resolve production services, change grants, persist data
+or introduce new processing, recipients, transfers or retention.

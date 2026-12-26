@@ -201,20 +201,12 @@ final class AudienceTestSession implements \Base3\CoreFoundation\Session\Api\ISe
 	public function has(string $key): bool { return $this->active && array_key_exists($key, $this->data); }
 	public function remove(string $key): void { if ($this->active) unset($this->data[$key]); }
 }
-final class AudienceTestView implements \Base3\CoreFoundation\Api\IMvcView {
-	private array $_ = [];
-	private string $path = '';
-	private string $file = '';
-	public function setPath(string $path = '.') { $this->path = $path; }
-	public function assign(string $key, $value) { $this->_[$key] = $value; }
-	public function setTemplate(string $template = 'default') { $this->file = $template; }
-	public function loadTemplate(): string {
-		ob_start();
-		include $this->path . '/tpl/' . $this->file;
-		return (string)ob_get_clean();
+final class AudienceTestView extends \Base3\Core\MvcView {
+	public function __construct() {
+		parent::__construct(new \Base3\Core\Language\SingleLang\SingleLang(
+			new \Base3\Core\Configuration\ArrayConfiguration(['language' => ['main' => 'en']])
+		));
 	}
-	public function loadBricks(string $set, string $language = '') {}
-	public function getBricks(string $set): ?array { return null; }
 }
 
 $map = new AudienceTestClassMap();
@@ -326,12 +318,26 @@ $display = new \Base3\ClientStack\Display\AuthorizationGroupsDisplay(
 );
 $html = $display->getOutput('html', true);
 verify(str_contains($html, 'data-base3-display="authorizationgroupsdisplay"') && str_contains($html, 'reviewers'), 'Shared ClientStack Groups template renders existing WordPress groups');
+$_POST = ['base3_group_action'=>'create', 'base3_group_csrf'=>'invalid', 'base3_group_name'=>'webteam', 'base3_group_description'=>'Website team'];
+$deniedDisplay = new \Base3\ClientStack\Display\AuthorizationGroupsDisplay(
+	$service, $audiences, \Base3\Core\Request::fromGlobals(), $session, new AudienceTestView(), new AudienceTestLinks(), new \Base3\Base3WordPress\Test\Support\AudienceTestAssetResolver()
+);
+http_response_code(200);
+verify($deniedDisplay->getOutput('html', true) === '' && http_response_code() === 403
+	&& !in_array('webteam', array_column($audiences->getGroupView()['entries'], 'name'), true),
+	'Group creation without the valid CSRF token is denied');
 $_POST = ['base3_group_action'=>'create', 'base3_group_csrf'=>$session->get('authorization.groups.csrf'), 'base3_group_name'=>'webteam', 'base3_group_description'=>'Website team'];
 $display = new \Base3\ClientStack\Display\AuthorizationGroupsDisplay(
 	$service, $audiences, \Base3\Core\Request::fromGlobals(), $session, new AudienceTestView(), new AudienceTestLinks(), new \Base3\Base3WordPress\Test\Support\AudienceTestAssetResolver()
 );
+http_response_code(200);
 $createdHtml = $display->getOutput('html', true);
-verify(str_contains($createdHtml, 'BASE3 group created.') && str_contains($createdHtml, 'webteam'), 'Shared CSRF-protected Groups display creates WordPress-managed group');
+verify(
+	http_response_code() === 200 && str_contains($createdHtml, 'data-base3-display="authorizationgroupsdisplay"')
+	&& str_contains($createdHtml, 'webteam')
+	&& in_array('webteam', array_column($audiences->getGroupView()['entries'], 'name'), true),
+	'Shared CSRF-protected Groups display creates WordPress-managed group'
+);
 $audiences->replaceGroupRules(['webteam'=>[['kind'=>'criterion', 'value'=>'wordpressrolecriterion','config'=>'{"roles":["subscriber"]}']]], 'webteam');
 verify($groups->getDefaultGroup() === 'webteam', 'Default group is stored with membership rules');
 $GLOBALS['who'] = 3;
@@ -357,16 +363,49 @@ $featureDisplay = new \Base3\ClientStack\Display\AuthorizationFeaturesDisplay(
 );
 $featureHtml = $featureDisplay->getOutput('html', true);
 verify(str_contains($featureHtml, 'data-base3-display="authorizationfeaturesdisplay"') && str_contains($featureHtml, 'wordpressdemoaudiencefeature'), 'Shared ClientStack Features template renders WordPress features');
-$_POST = ['base3_feature_action'=>'save', 'base3_feature_csrf'=>$session->get('authorization.features.csrf'),
-	'base3_feature_rules'=>[
-		'wordpressdemoaudiencefeature'=>[['kind'=>'criterion', 'value'=>'wordpressrolecriterion', 'config'=>'{"roles":["editor"]}']],
-		'authorizationgroupssettingstab'=>[['kind'=>'group', 'value'=>'administration']],
-		'authorizationfeaturessettingstab'=>[['kind'=>'group', 'value'=>'development']]
-	]];
-$featureDisplay = new \Base3\ClientStack\Display\AuthorizationFeaturesDisplay(
-	$service, $audiences, \Base3\Core\Request::fromGlobals(), $session, new AudienceTestView(), new AudienceTestLinks(), new \Base3\Base3WordPress\Test\Support\AudienceTestAssetResolver()
-);
-verify(str_contains($featureDisplay->getOutput('html', true), 'Feature audiences saved.'), 'Shared CSRF-protected Features display saves WordPress feature audience');
+$featureChanges = [
+	'wordpressdemoaudiencefeature' => [['kind'=>'criterion', 'value'=>'wordpressrolecriterion', 'config'=>'{"roles":["editor"]}']],
+	'authorizationgroupssettingstab' => [['kind'=>'group', 'value'=>'administration']],
+	'authorizationfeaturessettingstab' => [['kind'=>'group', 'value'=>'development']]
+];
+$featureRows = static fn(): array => array_column($audiences->getFeatureView()['rows'], 'rules', 'name');
+$renderFeature = static function() use ($service, $audiences, $session): string {
+	http_response_code(200);
+	return (new \Base3\ClientStack\Display\AuthorizationFeaturesDisplay(
+		$service, $audiences, \Base3\Core\Request::fromGlobals(), $session, new AudienceTestView(), new AudienceTestLinks(), new \Base3\Base3WordPress\Test\Support\AudienceTestAssetResolver()
+	))->getOutput('html', true);
+};
+$before = $featureRows();
+$_POST = [
+	'base3_feature_action' => 'save', 'base3_feature_name' => 'wordpressdemoaudiencefeature',
+	'base3_feature_csrf' => $session->get('authorization.features.csrf'),
+	'base3_feature_rules' => $featureChanges
+];
+$renderFeature();
+verify(http_response_code() === 400 && $featureRows() === $before, 'Multi-feature post is rejected without changing audiences');
+$_POST = [
+	'base3_feature_action' => 'edit', 'base3_feature_name' => 'wordpressdemoaudiencefeature',
+	'base3_feature_csrf' => $session->get('authorization.features.csrf')
+];
+$editHtml = $renderFeature();
+verify(http_response_code() === 200 && str_contains($editHtml, 'data-feature-editor')
+	&& str_contains($editHtml, 'name="base3_feature_name" value="wordpressdemoaudiencefeature"')
+	&& str_contains($editHtml, 'name="base3_feature_csrf"'), 'Shared Features display renders the selected editor');
+foreach ($featureChanges as $name => $rules) {
+	$before = $featureRows();
+	$_POST = [
+		'base3_feature_action' => 'save', 'base3_feature_name' => $name,
+		'base3_feature_csrf' => $session->get('authorization.features.csrf'),
+		'base3_feature_rules' => [$name => $rules]
+	];
+	$savedHtml = $renderFeature();
+	$after = $featureRows();
+	verify(http_response_code() === 200 && str_contains($savedHtml, 'data-base3-display="authorizationfeaturesdisplay"')
+		&& isset($after[$name]), 'Shared CSRF-protected Features display saves selected WordPress audience: ' . $name);
+	unset($before[$name], $after[$name]);
+	verify($after === $before, 'Other feature audiences remain unchanged: ' . $name);
+}
+
 $GLOBALS['who'] = 2;
 verify($service->decide($permission('feature','wordpressdemoaudiencefeature'))->isAllowed(), 'Updated shared feature audience matches WordPress native role');
 $GLOBALS['who'] = 1;

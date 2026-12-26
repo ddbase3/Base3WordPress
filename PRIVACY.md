@@ -177,3 +177,11 @@ The WordPress authorization smoke enumerates only its synthetic in-process
 class registry. The test-only contract alignment does not create sessions,
 inspect real users, resolve production services, change grants, persist data
 or introduce new processing, recipients, transfers or retention.
+
+## Shared audience dialog smoke
+
+The test uses the real shared presentation and language catalog over synthetic
+users, in-memory settings and an isolated in-memory session. It verifies
+request protection and the unchanged host settings authority without accessing
+real accounts or creating a new production endpoint, store, recipient or
+retention policy.
